@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{40eb684b-23ee-48e2-939f-f8aed114936f}">
+		<property name="assetPath">
+			<value>Audio/SFX/Checkpoint_Activate.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>1.8285714285714285</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f75b9318-be98-40df-8649-defdcb4292ff}</destination>
+		</relationship>
+	</object>
+</objects>

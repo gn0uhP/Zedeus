@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{5299c9f6-6851-4eba-8485-d4348ae25959}">
+		<property name="assetPath">
+			<value>Audio/SFX/Player_HookRelease.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>0.57469387755102042</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f75b9318-be98-40df-8649-defdcb4292ff}</destination>
+		</relationship>
+	</object>
+</objects>

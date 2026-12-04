@@ -12,13 +12,10 @@ public class Anchor : MonoBehaviour
     public float animTime;
     public float jointRadius;
 
-
-
-    private void OnDrawGizmos()
+    private void Start()
     {
-        Gizmos.DrawWireSphere(transform.position, jointRadius);
         dashLine.transform.localScale = new Vector3(jointRadius * 0.55f, jointRadius * 0.55f, dashLine.transform.position.z);
-
     }
+
 
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="EncodableAsset" id="{f75df839-8487-43a8-bb9c-815acce68b15}">
+		<property name="assetPath">
+			<value>Audio/Background/</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f75b9318-be98-40df-8649-defdcb4292ff}</destination>
+		</relationship>
+	</object>
+</objects>

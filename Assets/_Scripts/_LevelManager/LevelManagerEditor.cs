@@ -17,7 +17,6 @@ public class LevelManagerEditor : Editor
     public const string tileFolderPath = "Assets/_Tiles";
     public const string levelFolderPath = "Assets/_Levels";
 
-    private Player player = FindFirstObjectByType<Player>();
     private LevelManager manager;
     public string[] levelList = Array.Empty<string>();
     private void OnEnable()
@@ -31,24 +30,29 @@ public class LevelManagerEditor : Editor
         DrawDefaultInspector();
         EditorGUILayout.Space(15);
 
-        if(GUILayout.Button("RefreshRegistry", GUILayout.Height(30)))
+        if (GUILayout.Button("RefreshRegistry", GUILayout.Height(30)))
         {
             RefreshRegister();
         }
 
-        if(GUILayout.Button("RefreshLevelList", GUILayout.Height(30)))
+        if (GUILayout.Button("RefreshLevelList", GUILayout.Height(30)))
         {
             RefreshLevelList();
         }
 
-        if(GUILayout.Button("SaveNewLevel", GUILayout.Height(30)))
+        if (GUILayout.Button("SaveNewLevel", GUILayout.Height(30)))
         {
             SaveLevel(false);
         }
 
-        if(GUILayout.Button("OverWriteSaveFile", GUILayout.Height(30)))
+        if (GUILayout.Button("OverWriteSaveFile", GUILayout.Height(30)))
         {
             SaveLevel(true);
+        }
+
+        if (GUILayout.Button("ClearCurrentLevel", GUILayout.Height(30)))
+        {
+            ClearLevel();
         }
 
         string[] levelName = levelList.Select(Path.GetFileNameWithoutExtension).ToArray();
@@ -57,13 +61,13 @@ public class LevelManagerEditor : Editor
 
         int index = EditorGUILayout.Popup("SelectedLevel", currentIndex, levelName);
 
-        if(index != manager.selectedLevelIndex)
+        if (index != manager.selectedLevelIndex)
         {
             manager.selectedLevelIndex = index;
             EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
         }
 
-        if(GUILayout.Button("LoadSelectedLevel", GUILayout.Height(30)))
+        if (GUILayout.Button("LoadSelectedLevel", GUILayout.Height(30)))
         {
             LoadLevel();
         }
@@ -78,8 +82,8 @@ public class LevelManagerEditor : Editor
     {
         List<LevelPrefabEntry> prefabList = new();
         string[] prefabGuid = AssetDatabase.FindAssets("t:Prefab", new[] { prefabFolderPath });
-        
-        foreach(string guid in prefabGuid)
+
+        foreach (string guid in prefabGuid)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
 
@@ -87,13 +91,13 @@ public class LevelManagerEditor : Editor
 
             string id = prefab.GetComponent<LevelObject>().id;
 
-            prefabList.Add(new LevelPrefabEntry { id = id, prefab = prefab});
+            prefabList.Add(new LevelPrefabEntry { id = id, prefab = prefab });
         }
 
         List<LevelTileEntry> tileList = new();
         string[] tileGuid = AssetDatabase.FindAssets("t:Tile", new[] { tileFolderPath });
 
-        foreach(string guid in tileGuid)
+        foreach (string guid in tileGuid)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
 
@@ -132,21 +136,32 @@ public class LevelManagerEditor : Editor
         LevelData data = new LevelData();
 
         data.levelName = levelName;
-        data.playerSpawn = player.transform.position;
+        data.playerSpawn = manager.player.transform.position;
 
-        foreach(Vector3Int cell in manager.ground.cellBounds.allPositionsWithin)
+        Tilemap[] tilemaps = manager.grid.GetComponentsInChildren<Tilemap>(true);
+
+        foreach (Tilemap tilemap in tilemaps)
         {
-            TileBase tile = manager.ground.GetTile(cell);
-            if (tile == null) continue;
+            foreach (Vector3Int cell in tilemap.cellBounds.allPositionsWithin)
+            {
+                TileBase tile = tilemap.GetTile(cell);
+                if (tile == null) continue;
 
-            string id = manager.getIdbyTile(tile);
+                string id = manager.getIdbyTile(tile);
 
-            data.tiles.Add(new LevelTileData { id = id, position = cell });
+                data.tiles.Add(new LevelTileData
+                {
+                    id = id,
+                    tilemapId = tilemap.name,
+                    position = cell,
+                    rotationZ = tilemap.GetTransformMatrix(cell).rotation.eulerAngles.z
+                });
+            }
         }
 
         LevelObject[] objects = manager.levelObjects.GetComponentsInChildren<LevelObject>(true);
 
-        foreach(LevelObject obj in objects)
+        foreach (LevelObject obj in objects)
         {
             Transform parent = obj.transform.parent;
             LevelObjectData lvData = new LevelObjectData
@@ -160,13 +175,13 @@ public class LevelManagerEditor : Editor
             };
 
             Anchor anchor = obj.GetComponent<Anchor>();
-            if(anchor != null)
+            if (anchor != null)
             {
                 lvData.jointRadius = anchor.jointRadius;
             }
 
             LightBall lightBall = obj.GetComponent<LightBall>();
-            if(lightBall != null)
+            if (lightBall != null)
             {
                 lvData.jointRadius = lightBall.jointRadius;
                 lvData.dashForce = lightBall.dashForce;
@@ -182,7 +197,7 @@ public class LevelManagerEditor : Editor
         EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
     }
 
-    private void LoadLevel()
+    public void LoadLevel()
     {
         RefreshLevelList();
 
@@ -195,21 +210,25 @@ public class LevelManagerEditor : Editor
         {
             data = JsonUtility.FromJson<LevelData>(json);
         }
-        catch(Exception e)
+        catch (Exception e)
         {
             Debug.Log(e);
             return;
         }
 
         LevelObject[] oldObject = manager.levelObjects.GetComponentsInChildren<LevelObject>(true);
-        foreach(LevelObject obj in oldObject)
+        foreach (LevelObject obj in oldObject)
         {
             DestroyImmediate(obj.gameObject);
         }
 
-        manager.ground.ClearAllTiles();
+        Tilemap[] tilemaps = manager.grid.GetComponentsInChildren<Tilemap>(true);
+        foreach (Tilemap tilemap in tilemaps)
+        {
+            tilemap.ClearAllTiles();
+        }
 
-        foreach(LevelObjectData obj in data.objects)
+        foreach (LevelObjectData obj in data.objects)
         {
             GameObject prefab = manager.getPrefabById(obj.id);
 
@@ -222,37 +241,78 @@ public class LevelManagerEditor : Editor
             instance.transform.localScale = obj.scale;
 
             Anchor anchor = instance.GetComponent<Anchor>();
-            if(anchor != null)
+            if (anchor != null)
             {
                 anchor.jointRadius = obj.jointRadius;
             }
 
             LightBall lightBall = instance.GetComponent<LightBall>();
-            if(lightBall != null)
+            if (lightBall != null)
             {
                 lightBall.jointRadius = obj.jointRadius;
                 lightBall.dashForce = obj.dashForce;
             }
         }
 
-        foreach(LevelTileData tile in data.tiles)
+        foreach (LevelTileData tile in data.tiles)
         {
+            Tilemap target = Array.Find(
+                tilemaps,
+                x => x.name == tile.tilemapId
+            );
+
             TileBase tileBase = manager.getTileBaseById(tile.id);
 
-            manager.ground.SetTile(tile.position, tileBase);
+            target.SetTile(tile.position, tileBase);
+            target.SetTileFlags(tile.position, TileFlags.None);
+
+            target.SetTransformMatrix(
+                tile.position,
+                Matrix4x4.Rotate(Quaternion.Euler(0, 0, tile.rotationZ))
+            );
         }
 
-        player.transform.position = data.playerSpawn;
-
-        manager.newLevelName = data.levelName;
+        manager.player.transform.position = data.playerSpawn;
 
         EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+    }
+
+    private void ClearLevel()
+    {
+        RefreshLevelList();
+
+        int index = Mathf.Clamp(manager.selectedLevelIndex, 0, levelList.Length - 1);
+
+        string path = levelList[index];
+        string json = File.ReadAllText(path);
+        LevelData data;
+        try
+        {
+            data = JsonUtility.FromJson<LevelData>(json);
+        }
+        catch (Exception e)
+        {
+            Debug.Log(e);
+            return;
+        }
+
+        LevelObject[] oldObject = manager.levelObjects.GetComponentsInChildren<LevelObject>(true);
+        foreach (LevelObject obj in oldObject)
+        {
+            DestroyImmediate(obj.gameObject);
+        }
+
+        Tilemap[] tilemaps = manager.grid.GetComponentsInChildren<Tilemap>(true);
+        foreach (Tilemap tilemap in tilemaps)
+        {
+            tilemap.ClearAllTiles();
+        }
     }
 
     private string GetLevelName()
     {
         int index = 1;
-        while(File.Exists(Path.Combine(levelFolderPath, $"Level_{index:D2}.json")))
+        while (File.Exists(Path.Combine(levelFolderPath, $"Level_{index:D2}.json")))
         {
             index++;
         }

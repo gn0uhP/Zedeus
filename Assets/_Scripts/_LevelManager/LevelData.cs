@@ -7,6 +7,8 @@ using System;
 public class LevelTileData
 {
     public string id;
+    public string tilemapId;
+    public float rotationZ;
     public Vector3Int position;
 }
 

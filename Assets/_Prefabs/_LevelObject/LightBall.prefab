@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 5972983155580560620}
   - component: {fileID: 2771176905585712257}
   - component: {fileID: 7765124276703705331}
+  - component: {fileID: -6864140086441624054}
   m_Layer: 0
   m_Name: LightBall
   m_TagString: Untagged
@@ -195,9 +196,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: -1033288788236733923, guid: 00eb5da8763e15f499cc3ab475151b78, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -246,4 +247,17 @@ MonoBehaviour:
     m_RotationOrder: 4
   animTime: 0.1
   jointRadius: 5
-  dashForce: 15
+  dashForce: 20
+--- !u!114 &-6864140086441624054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6411834028029133176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfcb131d253725a49a7b337e8e302d3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelObject
+  id: lighBall

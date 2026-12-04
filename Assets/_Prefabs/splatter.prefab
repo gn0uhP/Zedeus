@@ -10,7 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1389703030443113757}
   - component: {fileID: 8367764293173214615}
-  m_Layer: 0
+  - component: {fileID: -8631401559203100427}
+  m_Layer: 7
   m_Name: splatter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -77,12 +78,12 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingLayerID: 27892677
+  m_SortingLayer: 1
+  m_SortingOrder: 10
   m_MaskInteraction: 1
   m_Sprite: {fileID: 21300000, guid: 5b1f0cd24b050994faf9bb18c156b5da, type: 3}
-  m_Color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  m_Color: {r: 0, g: 1, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -91,3 +92,15 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &-8631401559203100427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4263772957941365152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 997562962182fa247982ebc32642abe3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Splash

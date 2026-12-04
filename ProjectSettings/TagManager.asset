@@ -16,8 +16,8 @@ TagManager:
   - Water
   - UI
   - Ground
-  - 
-  - 
+  - Blood
+  - Spike
   - 
   - 
   - 
@@ -44,6 +44,15 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Ground
+    uniqueID: 27892677
+    locked: 0
+  - name: PlayerBody
+    uniqueID: 2525440039
+    locked: 0
+  - name: UI Overlay
+    uniqueID: 3785165817
     locked: 0
   m_RenderingLayers:
   - Default
